@@ -1,0 +1,37 @@
+@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-brand-white bg-gold-glow font-sans text-brand-ink antialiased;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  @apply transition-all duration-300;
+}
+
+::selection {
+  background: rgba(210, 151, 9, 0.2);
+}
+
+.container-shell {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.card-surface {
+  @apply rounded-3xl border border-brand-line bg-white shadow-card;
+}
