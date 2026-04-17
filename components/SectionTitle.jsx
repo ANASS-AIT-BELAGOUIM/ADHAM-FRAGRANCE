@@ -15,7 +15,7 @@ export default function SectionTitle({
     >
       {eyebrow ? <p className="editorial-kicker">{eyebrow}</p> : null}
       <div className="space-y-3">
-        <h2 className="font-display text-4xl leading-tight text-brand-ink sm:text-5xl">
+        <h2 className="font-display text-4xl font-semibold leading-tight text-brand-ink sm:text-5xl">
           {title}
         </h2>
         {description ? (

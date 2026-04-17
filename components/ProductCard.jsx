@@ -8,7 +8,7 @@ export default function ProductCard({ product }) {
       <div className="sheen-line" />
       <div className="relative h-80 overflow-hidden product-showcase">
         <div className="absolute inset-x-6 top-5 flex items-start justify-between">
-          <span className="rounded-full border border-white/75 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-brand-primary backdrop-blur-sm">
+          <span className="glass-pill text-[11px] font-semibold uppercase tracking-[0.26em] text-brand-primary">
             {product.category}
           </span>
           {product.bestSeller ? (
@@ -19,12 +19,12 @@ export default function ProductCard({ product }) {
         </div>
 
         <div className="absolute inset-0 flex items-center justify-center p-10">
-          <div className="relative flex h-56 w-44 items-center justify-center rounded-[3.25rem] border border-white/80 bg-gradient-to-b from-white/92 via-brand-cream/78 to-brand-secondary/15 shadow-[0_28px_72px_rgba(28,22,8,0.12)] transition duration-500 group-hover:-translate-y-2">
+          <div className="bottle-image-frame relative flex h-56 w-44 items-center justify-center transition duration-500 group-hover:-translate-y-2">
             <div className="absolute inset-x-[18%] top-4 h-7 rounded-full bg-white/80 blur-sm" />
             <div className="absolute left-5 top-10 h-28 w-5 rounded-full bg-white/45 blur-md" />
             <div className="absolute top-[-1.8rem] h-12 w-20 rounded-t-[1.4rem] rounded-b-[0.9rem] border border-white/80 bg-gradient-to-b from-white to-brand-cream shadow-[0_14px_28px_rgba(28,22,8,0.08)]" />
             <div className="px-5 text-center">
-              <p className="font-display text-4xl text-brand-primary">
+              <p className="font-display text-4xl font-semibold text-brand-primary">
                 {product.name.split(" ")[0]}
               </p>
               <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.34em] text-brand-ink/52">
@@ -39,12 +39,14 @@ export default function ProductCard({ product }) {
       <div className="space-y-5 p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-brand-ink">{product.name}</h3>
+            <h3 className="font-display text-[2rem] font-semibold leading-none text-brand-ink">
+              {product.name}
+            </h3>
             <p className="text-sm leading-6 text-brand-ink/65">
               {product.shortDescription}
             </p>
           </div>
-          <p className="shrink-0 rounded-full border border-brand-line/80 bg-white/70 px-4 py-2 text-base font-extrabold text-brand-primary">
+          <p className="shrink-0 rounded-full border border-white/55 bg-white/45 px-4 py-2 text-base font-extrabold text-brand-primary backdrop-blur-xl">
             {formatPrice(product.price)}
           </p>
         </div>

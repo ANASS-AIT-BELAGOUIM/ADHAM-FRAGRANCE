@@ -44,8 +44,9 @@ export default function CatalogPage() {
       <div className="container-shell space-y-8">
         <SectionTitle
           eyebrow="Catalogue"
-          title="Une collection exposee comme une galerie de flacons"
-          description="Explorez l'ensemble de la collection, filtrez par categorie et choisissez le sillage qui vous correspond."
+          title="Nos parfums"
+          description="Filtrez et trouvez rapidement le sillage qui vous correspond."
+          align="center"
         />
 
         <FilterBar
@@ -56,6 +57,12 @@ export default function CatalogPage() {
           onCategoryChange={setCategory}
           onSortChange={setSort}
         />
+
+        <div className="glass-panel mx-auto max-w-md rounded-[2rem] px-5 py-4 text-center text-sm text-brand-ink/65 sm:px-6">
+          <p className="font-semibold text-brand-ink">
+            {filteredProducts.length} parfum{filteredProducts.length > 1 ? "s" : ""}
+          </p>
+        </div>
 
         <ProductGrid products={filteredProducts} />
       </div>

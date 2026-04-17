@@ -98,7 +98,7 @@ export default function CheckoutModal({ open, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center px-4 py-6">
+    <div className="fixed inset-0 z-[70] flex items-start justify-center px-4 py-24 sm:py-28">
       <button
         type="button"
         onClick={onClose}
@@ -106,13 +106,13 @@ export default function CheckoutModal({ open, onClose }) {
         aria-label="Fermer la fenetre"
       />
 
-      <div className="glass-panel bottle-panel relative z-10 w-full max-w-2xl overflow-hidden rounded-[2.4rem]">
+      <div className="glass-panel bottle-panel relative z-10 w-full max-w-2xl overflow-hidden rounded-[2.8rem]">
         <div className="floating-orb right-[-2rem] top-4 h-32 w-32 opacity-60" />
-        <div className="relative border-b border-brand-line/70 px-6 py-7 sm:px-8">
+        <div className="relative border-b border-brand-line/70 px-6 pb-7 pt-10 sm:px-8 sm:pt-12">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-3">
               <p className="editorial-kicker w-fit">Finalisation</p>
-              <h2 className="font-display text-4xl text-brand-ink">
+              <h2 className="font-display text-4xl font-semibold text-brand-ink">
                 Passer la commande
               </h2>
               <p className="max-w-lg text-sm leading-7 text-brand-ink/65">
@@ -185,14 +185,14 @@ export default function CheckoutModal({ open, onClose }) {
             </label>
           </div>
 
-          <div className="glass-panel rounded-[1.7rem] px-5 py-4 text-sm text-brand-ink/65">
+          <div className="glass-panel rounded-[1.9rem] px-5 py-4 text-sm text-brand-ink/65">
             <div className="flex items-center justify-between gap-4">
               <span>Articles</span>
               <span className="font-semibold text-brand-ink">{items.length}</span>
             </div>
             <div className="mt-3 flex items-center justify-between gap-4 border-t border-brand-line/70 pt-3">
               <span>Total</span>
-              <span className="font-display text-3xl text-brand-primary">
+              <span className="font-display text-3xl font-semibold text-brand-primary">
                 {total} MAD
               </span>
             </div>

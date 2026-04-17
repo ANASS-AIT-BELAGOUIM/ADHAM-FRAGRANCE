@@ -27,8 +27,9 @@ export default function App() {
     <CartProvider>
       <ScrollToTop />
       <div className="relative min-h-screen overflow-x-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[28rem] bg-gradient-to-b from-white/45 to-transparent" />
         <Navbar />
-        <main className="pt-28 sm:pt-32">
+        <main className="relative z-10 pt-24 sm:pt-28">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/catalog" element={<CatalogPage />} />

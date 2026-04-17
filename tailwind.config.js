@@ -18,12 +18,13 @@ export default {
         },
       },
       fontFamily: {
-        display: ["Dancing Script", "cursive"],
+        display: ["Cormorant Garamond", "serif"],
         sans: ["Manrope", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 20px 50px rgba(210, 151, 9, 0.12)",
-        card: "0 16px 35px rgba(28, 22, 8, 0.08)",
+        soft: "0 22px 55px rgba(210, 151, 9, 0.12)",
+        card: "0 18px 42px rgba(28, 22, 8, 0.1)",
+        bottle: "0 30px 90px rgba(28, 22, 8, 0.12)",
       },
       backgroundImage: {
         "gold-glow":

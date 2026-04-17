@@ -12,8 +12,8 @@ export default function CTASection() {
           <div className="grid gap-8 lg:grid-cols-[1fr_0.78fr] lg:items-center">
             <div className="space-y-4">
               <p className="editorial-kicker w-fit">Commande simplifiee</p>
-              <h2 className="font-display text-4xl text-brand-ink sm:text-5xl">
-                Faites entrer votre prochain sillage dans un ecrin de lumiere.
+              <h2 className="font-display text-4xl font-semibold text-brand-ink sm:text-5xl">
+                Faites entrer votre prochain sillage dans un ecrin de verre.
               </h2>
               <p className="max-w-2xl text-base leading-8 text-brand-ink/72">
                 Finalisez votre selection depuis le panier ou contactez notre

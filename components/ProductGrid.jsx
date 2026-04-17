@@ -5,7 +5,7 @@ export default function ProductGrid({ products }) {
     return (
       <div className="card-surface bottle-panel mx-auto max-w-3xl px-8 py-12 text-center">
         <p className="editorial-kicker mx-auto w-fit">Selection introuvable</p>
-        <h3 className="mt-5 font-display text-4xl text-brand-ink">
+        <h3 className="mt-5 font-display text-4xl font-semibold text-brand-ink">
           Aucun parfum ne correspond a votre recherche
         </h3>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-brand-ink/65">

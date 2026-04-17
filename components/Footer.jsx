@@ -6,7 +6,7 @@ export default function Footer() {
   return (
     <footer className="px-3 pb-6 pt-8 sm:px-5 sm:pt-10">
       <div className="container-shell">
-        <div className="glass-panel rounded-[2.4rem] px-6 py-10 sm:px-8">
+        <div className="glass-panel rounded-[2.8rem] px-6 py-10 sm:px-8">
           <div className="grid gap-10 md:grid-cols-[1.15fr_0.8fr_0.8fr]">
             <div className="space-y-4">
               <Logo withLink={false} />

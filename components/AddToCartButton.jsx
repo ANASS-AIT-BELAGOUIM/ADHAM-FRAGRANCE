@@ -21,7 +21,11 @@ export default function AddToCartButton({
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <button type="button" onClick={handleClick} className="button-primary w-full">
+      <button
+        type="button"
+        onClick={handleClick}
+        className="button-primary w-full"
+      >
         <ShoppingBag className="mr-2" size={18} />
         Ajouter au panier
       </button>

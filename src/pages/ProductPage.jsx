@@ -22,10 +22,10 @@ export default function ProductPage() {
           <div className="card-surface bottle-panel product-showcase relative min-h-[620px] p-8 sm:p-10">
             <div className="floating-orb left-2 top-10 h-28 w-28 opacity-65" />
             <div className="absolute inset-x-6 top-6 flex items-start justify-between gap-4">
-              <span className="rounded-full border border-white/75 bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.26em] text-brand-primary backdrop-blur-sm">
+              <span className="glass-pill text-xs font-semibold uppercase tracking-[0.26em] text-brand-primary">
                 {product.category}
               </span>
-              <div className="rounded-[1.5rem] border border-white/75 bg-white/60 px-4 py-3 text-right text-xs text-brand-ink/60 backdrop-blur-sm">
+              <div className="rounded-[1.5rem] border border-white/75 bg-white/50 px-4 py-3 text-right text-xs text-brand-ink/60 backdrop-blur-xl">
                 <p>Sillage</p>
                 <p className="mt-1 font-semibold text-brand-ink/78">
                   {product.notes[0]}
@@ -34,12 +34,12 @@ export default function ProductPage() {
             </div>
 
             <div className="relative flex h-full items-center justify-center">
-              <div className="relative flex h-[26rem] w-[18rem] items-center justify-center rounded-[5rem] border border-white/85 bg-gradient-to-b from-white/92 via-brand-cream/72 to-brand-secondary/16 shadow-[0_36px_95px_rgba(28,22,8,0.14)]">
+              <div className="bottle-image-frame relative flex h-[26rem] w-[18rem] items-center justify-center">
                 <div className="absolute inset-x-[16%] top-5 h-8 rounded-full bg-white/85 blur-sm" />
                 <div className="absolute left-6 top-12 h-48 w-8 rounded-full bg-white/40 blur-md" />
                 <div className="absolute top-[-2.8rem] h-16 w-24 rounded-t-[1.8rem] rounded-b-[1rem] border border-white/80 bg-gradient-to-b from-white to-brand-cream shadow-[0_16px_32px_rgba(28,22,8,0.08)]" />
                 <div className="px-6 text-center">
-                  <p className="font-display text-5xl text-brand-primary">
+                  <p className="font-display text-5xl font-semibold text-brand-primary">
                     {product.name.split(" ")[0]}
                   </p>
                   <p className="mt-3 text-xs font-semibold uppercase tracking-[0.38em] text-brand-ink/55">
@@ -56,10 +56,10 @@ export default function ProductPage() {
               <p className="editorial-kicker w-fit">Edition parfum</p>
               <div className="mt-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <h1 className="font-display text-5xl text-brand-ink sm:text-6xl">
+                  <h1 className="font-display text-5xl font-semibold text-brand-ink sm:text-6xl">
                     {product.name}
                   </h1>
-                  <span className="rounded-full border border-brand-line/80 bg-white/70 px-4 py-2 text-base font-bold text-brand-primary">
+                  <span className="rounded-full border border-white/55 bg-white/40 px-4 py-2 text-base font-bold text-brand-primary backdrop-blur-xl">
                     A partir de {formatPrice(product.price)}
                   </span>
                 </div>
@@ -77,7 +77,7 @@ export default function ProductPage() {
                 {product.notes.map((note) => (
                   <span
                     key={note}
-                    className="rounded-full border border-brand-line/75 bg-white/65 px-4 py-2 text-sm font-medium text-brand-ink/70"
+                    className="rounded-full border border-white/55 bg-white/40 px-4 py-2 text-sm font-medium text-brand-ink/70 backdrop-blur-xl"
                   >
                     {note}
                   </span>
@@ -94,7 +94,7 @@ export default function ProductPage() {
                   <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-primary">
                     {size.label}
                   </p>
-                  <p className="mt-2 text-2xl font-bold text-brand-ink">
+                  <p className="mt-2 font-display text-3xl font-semibold text-brand-ink">
                     {formatPrice(size.price)}
                   </p>
                 </div>

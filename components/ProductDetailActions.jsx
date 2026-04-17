@@ -24,11 +24,11 @@ export default function ProductDetailActions({ product }) {
           <p className="text-xs uppercase tracking-[0.26em] text-brand-ink/42">
             Configuration
           </p>
-          <h3 className="mt-2 text-2xl font-bold text-brand-ink">
+          <h3 className="mt-2 font-display text-3xl font-semibold text-brand-ink">
             Composez votre flacon
           </h3>
         </div>
-        <div className="rounded-full border border-brand-line/75 bg-white/65 px-4 py-2 text-sm font-semibold text-brand-primary">
+        <div className="rounded-full border border-white/55 bg-white/40 px-4 py-2 text-sm font-semibold text-brand-primary backdrop-blur-xl">
           {formatPrice(totalPrice)}
         </div>
       </div>
@@ -55,9 +55,9 @@ export default function ProductDetailActions({ product }) {
         </div>
       </div>
 
-      <div className="glass-panel rounded-[1.6rem] p-5">
+      <div className="glass-panel rounded-[1.8rem] p-5">
         <p className="text-sm text-brand-ink/55">Total estime</p>
-        <p className="mt-2 font-display text-4xl text-brand-primary">
+        <p className="mt-2 font-display text-4xl font-semibold text-brand-primary">
           {formatPrice(totalPrice)}
         </p>
       </div>

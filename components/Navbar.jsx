@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 const navLinks = [
   { href: "/", label: "Accueil" },
   { href: "/catalog", label: "Parfums" },
-  { href: "/about", label: "A propos" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -16,9 +15,9 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="container-shell">
-        <div className="glass-panel rounded-[2rem] px-4 py-3 sm:px-5">
+        <div className="glass-nav rounded-[2rem] px-4 py-3 sm:px-5">
           <div className="flex items-center justify-between gap-4">
             <Logo />
 
@@ -36,12 +35,12 @@ export default function Navbar() {
 
             <button
               type="button"
-              className="button-secondary h-12 w-12 px-0 lg:hidden"
+              className="button-secondary h-12 w-12 px-0 text-black lg:hidden"
               onClick={() => setOpen((value) => !value)}
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={open}
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {open ? <X size={20} className="text-black" /> : <Menu size={20} className="text-black" />}
             </button>
           </div>
 
