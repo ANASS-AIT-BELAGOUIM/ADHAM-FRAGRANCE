@@ -1,20 +1,48 @@
+import { useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
+import WhatsAppFloatingButton from "@/components/WhatsAppFloatingButton";
+import { CartProvider } from "@/components/CartProvider";
+import AboutPage from "@/src/pages/AboutPage";
+import CartPage from "@/src/pages/CartPage";
+import CatalogPage from "@/src/pages/CatalogPage";
+import ContactPage from "@/src/pages/ContactPage";
+import HomePage from "@/src/pages/HomePage";
+import NotFoundPage from "@/src/pages/NotFoundPage";
+import ProductPage from "@/src/pages/ProductPage";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <main className="page">
-      <section className="hero">
-        <p className="eyebrow">Adham Fragrance</p>
-        <h1>React JS project wajed l app web dyal les parfums.</h1>
-        <p className="description">
-          Bdit lik base nqiya b Vite + React JS bash t9dar tzid catalogue,
-          produits, filtres, panier, w ay pages okhrin b sor3a.
-        </p>
-        <div className="actions">
-          <button type="button">Voir les parfums</button>
-          <button type="button" className="secondary">
-            Ajouter collection
-          </button>
-        </div>
-      </section>
-    </main>
+    <CartProvider>
+      <ScrollToTop />
+      <div className="relative min-h-screen overflow-x-hidden">
+        <Navbar />
+        <main className="pt-28 sm:pt-32">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/product/:slug" element={<ProductPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/404" element={<NotFoundPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+        <Footer />
+        <WhatsAppFloatingButton />
+      </div>
+    </CartProvider>
   );
 }
