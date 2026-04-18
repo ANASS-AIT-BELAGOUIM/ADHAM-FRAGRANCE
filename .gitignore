@@ -7,10 +7,14 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+node_modules/
+dist/
+dist-ssr/
+.next/
 *.local
+
+.env
+.env.*
 
 # Editor directories and files
 .vscode/*
@@ -23,4 +27,9 @@ dist-ssr
 *.sln
 *.sw?
 
-.next
+backend/.env
+backend/node_modules/
+backend/uploads/
+
+frontend/node_modules/
+frontend/dist/
