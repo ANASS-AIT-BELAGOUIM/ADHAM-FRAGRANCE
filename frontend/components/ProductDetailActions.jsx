@@ -55,7 +55,7 @@ export default function ProductDetailActions({ product }) {
         </div>
       </div>
 
-      <div className="glass-panel rounded-[1.8rem] p-5">
+      <div className="rounded-[1.8rem] p-5">
         <p className="text-sm text-brand-ink/55">Total estime</p>
         <p className="mt-2 font-display text-4xl font-semibold text-brand-primary">
           {formatPrice(totalPrice)}

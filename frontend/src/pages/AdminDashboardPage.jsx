@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import defaultHeroImage from "@/src/assets/hero.png";
 import { useProducts } from "@/hooks/useProducts";
 import {
   createProduct,
   deleteProduct,
   getDashboardSummary,
-  getSiteSettings,
+  loginAdmin,
   listProducts,
   resolveImageUrl,
-  updateHeroImage,
   updateProduct,
   uploadProductImage,
 } from "@/lib/productApi";
@@ -148,6 +146,10 @@ function validateForm(form) {
 
 export default function AdminDashboardPage() {
   const { refreshProducts } = useProducts();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [adminToken, setAdminToken] = useState("");
+  const [credentials, setCredentials] = useState({ username: "", password: "" });
+  const [authError, setAuthError] = useState("");
   const [products, setProducts] = useState([]);
   const [summary, setSummary] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -158,9 +160,6 @@ export default function AdminDashboardPage() {
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
-  const [heroImage, setHeroImage] = useState("");
-  const [heroUploading, setHeroUploading] = useState(false);
-  const [heroSaving, setHeroSaving] = useState(false);
   const [productSubmitMessage, setProductSubmitMessage] = useState("");
   const [productSubmitState, setProductSubmitState] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -170,13 +169,11 @@ export default function AdminDashboardPage() {
       setLoading(true);
       const [nextProducts, nextSummary] = await Promise.all([
         listProducts(),
-        getDashboardSummary(),
+        getDashboardSummary(adminToken),
       ]);
-      const nextSettings = await getSiteSettings();
 
       setProducts(nextProducts);
       setSummary(nextSummary);
-      setHeroImage(nextSettings.heroImage || "");
       setError("");
     } catch (loadError) {
       setError(
@@ -190,8 +187,12 @@ export default function AdminDashboardPage() {
   }
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
     loadDashboard();
-  }, []);
+  }, [adminToken, isAuthenticated]);
 
   const categories = useMemo(() => {
     return ["Mixte", "Femme", "Homme"];
@@ -285,6 +286,100 @@ export default function AdminDashboardPage() {
     }));
   }
 
+  function handleCredentialChange(field, value) {
+    setCredentials((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+
+    try {
+      const data = await loginAdmin({
+        username: credentials.username,
+        password: credentials.password,
+      });
+
+      setAdminToken(data.token || "");
+      setIsAuthenticated(true);
+      setAuthError("");
+      return;
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "Identifiants invalides.",
+      );
+    }
+  }
+
+  function handleLogout() {
+    setIsAuthenticated(false);
+    setAdminToken("");
+    setCredentials({ username: "", password: "" });
+    setAuthError("");
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <section className="min-h-screen px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-md">
+          <form className="card-surface p-6 sm:p-8" onSubmit={handleLogin}>
+            <p className="text-xs font-semibold uppercase tracking-[0.26em] text-brand-primary">
+              Admin
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-semibold text-brand-ink">
+              Login
+            </h1>
+            <p className="mt-3 text-sm text-brand-ink/62">
+              Connecte-toi pour acceder au dashboard admin.
+            </p>
+
+            <div className="mt-8 grid gap-4">
+              <label className="space-y-2">
+                <span className="text-sm font-semibold text-brand-ink">
+                  Username
+                </span>
+                <input
+                  value={credentials.username}
+                  onChange={(event) =>
+                    handleCredentialChange("username", event.target.value)
+                  }
+                  className="input-luxury"
+                  autoComplete="username"
+                  required
+                />
+              </label>
+
+              <label className="space-y-2">
+                <span className="text-sm font-semibold text-brand-ink">
+                  Password
+                </span>
+                <input
+                  type="password"
+                  value={credentials.password}
+                  onChange={(event) =>
+                    handleCredentialChange("password", event.target.value)
+                  }
+                  className="input-luxury"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+
+              {authError ? (
+                <div className="rounded-[1.4rem] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {authError}
+                </div>
+              ) : null}
+
+              <button type="submit" className="button-primary">
+                Se connecter
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    );
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setSaving(true);
@@ -310,11 +405,11 @@ export default function AdminDashboardPage() {
       const payload = toPayload(form);
 
       if (editingId) {
-        await updateProduct(editingId, payload);
+        await updateProduct(editingId, payload, adminToken);
         setFeedback("Produit modifie avec succes.");
         setProductSubmitMessage("Tbadel produit بنجاح.");
       } else {
-        await createProduct(payload);
+        await createProduct(payload, adminToken);
         setFeedback("Nouveau parfum ajoute avec succes.");
         setProductSubmitMessage("Tzad produit jdid f la base de donnees.");
       }
@@ -344,7 +439,7 @@ export default function AdminDashboardPage() {
     setError("");
 
     try {
-      await deleteProduct(id);
+      await deleteProduct(id, adminToken);
       setFeedback("Produit supprime avec succes.");
 
       if (editingId === id) {
@@ -376,7 +471,7 @@ export default function AdminDashboardPage() {
     setError("");
 
     try {
-      const imageUrl = await uploadProductImage(file);
+      const imageUrl = await uploadProductImage(file, adminToken);
       handleFieldChange("image", imageUrl);
       setFeedback("Image envoyee avec succes.");
     } catch (uploadError) {
@@ -388,54 +483,6 @@ export default function AdminDashboardPage() {
     } finally {
       setImageUploading(false);
       event.target.value = "";
-    }
-  }
-
-  async function handleHeroImageChange(event) {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    setHeroUploading(true);
-    setFeedback("");
-    setError("");
-
-    try {
-      const uploadedImage = await uploadProductImage(file);
-      setHeroImage(uploadedImage);
-      setFeedback("Image hero envoyee. Clique sur enregistrer pour l'appliquer.");
-    } catch (uploadError) {
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "Impossible d'envoyer l'image hero.",
-      );
-    } finally {
-      setHeroUploading(false);
-      event.target.value = "";
-    }
-  }
-
-  async function handleHeroSave() {
-    setHeroSaving(true);
-    setFeedback("");
-    setError("");
-
-    try {
-      const settings = await updateHeroImage(heroImage);
-      setHeroImage(settings.heroImage || "");
-      setFeedback("Hero image mise a jour avec succes.");
-      await refreshProducts();
-    } catch (saveError) {
-      setError(
-        saveError instanceof Error
-          ? saveError.message
-          : "Impossible d'enregistrer l'image hero.",
-      );
-    } finally {
-      setHeroSaving(false);
     }
   }
 
@@ -460,47 +507,6 @@ export default function AdminDashboardPage() {
           ))}
         </div>
 
-        <div className="card-surface p-6 sm:p-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs uppercase tracking-[0.26em] text-brand-primary">
-                Homepage
-              </p>
-              <h2 className="font-display text-4xl font-semibold text-brand-ink">
-                Hero image
-              </h2>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <label className="button-secondary cursor-pointer">
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleHeroImageChange}
-                />
-                {heroUploading ? "Upload hero..." : "Changer hero"}
-              </label>
-              <button
-                type="button"
-                className="button-primary"
-                onClick={handleHeroSave}
-                disabled={heroSaving || !heroImage}
-              >
-                {heroSaving ? "Enregistrement..." : "Enregistrer hero"}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 overflow-hidden rounded-[2.2rem] border border-white/60 bg-white/30 p-4">
-            <img
-              src={heroImage || defaultHeroImage}
-              alt="Hero preview"
-              className="h-56 w-full rounded-[1.8rem] object-cover sm:h-72"
-            />
-          </div>
-        </div>
-
         <div className="grid gap-8 xl:grid-cols-[1.02fr_1.35fr]">
           <form className="card-surface p-6 sm:p-8" onSubmit={handleSubmit}>
             <div className="flex items-start justify-between gap-4">
@@ -512,15 +518,24 @@ export default function AdminDashboardPage() {
                   {editingId ? "Modifier parfum" : "Ajouter parfum"}
                 </h2>
               </div>
-              {editingId ? (
+              <div className="flex items-center gap-3">
+                {editingId ? (
+                  <button
+                    type="button"
+                    className="button-ghost"
+                    onClick={resetForm}
+                  >
+                    Annuler
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className="button-ghost"
-                  onClick={resetForm}
+                  onClick={handleLogout}
                 >
-                  Annuler
+                  Logout
                 </button>
-              ) : null}
+              </div>
             </div>
 
             <div className="mt-8 grid gap-4">
@@ -652,7 +667,7 @@ export default function AdminDashboardPage() {
                     <span className="text-sm font-semibold text-brand-ink/72">
                       {imageUploading
                         ? "Upload en cours..."
-                        : "Choisir une image depuis le PC"}
+                        : "Choisir image"}
                     </span>
                   </label>
                   <p className="text-xs text-brand-ink/55">

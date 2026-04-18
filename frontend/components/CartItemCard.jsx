@@ -31,7 +31,7 @@ export default function CartItemCard({ item, onQuantityChange, onRemove }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-sm text-brand-ink/65 sm:grid-cols-3">
-          <div className="glass-panel rounded-[1.2rem] px-3 py-3 sm:rounded-[1.4rem] sm:px-4">
+          <div className="rounded-[1.2rem] px-3 py-3 sm:rounded-[1.4rem] sm:px-4">
             <p className="text-[11px] uppercase tracking-[0.18em] text-brand-ink/45">
               Taille
             </p>
@@ -39,7 +39,7 @@ export default function CartItemCard({ item, onQuantityChange, onRemove }) {
               {item.size}
             </p>
           </div>
-          <div className="glass-panel rounded-[1.2rem] px-3 py-3 sm:rounded-[1.4rem] sm:px-4">
+          <div className="rounded-[1.2rem] px-3 py-3 sm:rounded-[1.4rem] sm:px-4">
             <p className="text-[11px] uppercase tracking-[0.18em] text-brand-ink/45">
               Prix
             </p>
@@ -47,7 +47,7 @@ export default function CartItemCard({ item, onQuantityChange, onRemove }) {
               {formatPrice(item.unitPrice)}
             </p>
           </div>
-          <div className="glass-panel col-span-2 rounded-[1.2rem] px-3 py-3 sm:col-span-1 sm:rounded-[1.4rem] sm:px-4">
+          <div className="col-span-2 rounded-[1.2rem] px-3 py-3 sm:col-span-1 sm:rounded-[1.4rem] sm:px-4">
             <p className="text-[11px] uppercase tracking-[0.18em] text-brand-ink/45">
               Total
             </p>

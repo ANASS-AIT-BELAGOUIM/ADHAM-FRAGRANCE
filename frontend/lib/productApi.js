@@ -102,11 +102,6 @@ export async function listProducts() {
   return products.map(normalizeProduct);
 }
 
-export async function getDashboardSummary() {
-  const data = await fetchJson("/admin/dashboard");
-  return data.summary;
-}
-
 export async function getSiteSettings() {
   const data = await fetchJson("/site-settings");
   return {
@@ -125,36 +120,64 @@ export async function updateHeroImage(heroImage) {
   };
 }
 
-export async function createProduct(payload) {
+function optionsWithAdminHeaders(adminToken) {
+  return adminToken
+    ? {
+        Authorization: `Bearer ${adminToken}`,
+      }
+    : {};
+}
+
+export async function loginAdmin(credentials) {
+  const data = await fetchJson("/admin/login", {
+    method: "POST",
+    body: JSON.stringify(credentials),
+  });
+
+  return data;
+}
+
+export async function getDashboardSummary(adminToken) {
+  const data = await fetchJson("/admin/dashboard", {
+    headers: optionsWithAdminHeaders(adminToken),
+  });
+  return data.summary;
+}
+
+export async function createProduct(payload, adminToken) {
   const data = await fetchJson("/products", {
     method: "POST",
     body: JSON.stringify(payload),
+    headers: optionsWithAdminHeaders(adminToken),
   });
 
   return normalizeProduct(data.product);
 }
 
-export async function updateProduct(id, payload) {
+export async function updateProduct(id, payload, adminToken) {
   const data = await fetchJson(`/products/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),
+    headers: optionsWithAdminHeaders(adminToken),
   });
 
   return normalizeProduct(data.product);
 }
 
-export async function deleteProduct(id) {
+export async function deleteProduct(id, adminToken) {
   return fetchJson(`/products/${id}`, {
     method: "DELETE",
+    headers: optionsWithAdminHeaders(adminToken),
   });
 }
 
-export async function uploadProductImage(file) {
+export async function uploadProductImage(file, adminToken) {
   const formData = new FormData();
   formData.append("image", file);
 
   const response = await fetch(`${API_BASE_URL}/uploads`, {
     method: "POST",
+    headers: optionsWithAdminHeaders(adminToken),
     body: formData,
   });
 

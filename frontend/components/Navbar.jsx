@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Search } from "lucide-react";
 import { HiOutlineBars3, HiOutlineXMark } from "react-icons/hi2";
 import CartButton from "@/components/CartButton";
 import Logo from "@/components/Logo";
@@ -13,6 +14,21 @@ const navLinks = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+
+  function handleSearchSubmit(event) {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    const normalizedSearch = search.trim();
+
+    if (normalizedSearch) {
+      params.set("search", normalizedSearch);
+    }
+
+    navigate(`/catalog${params.toString() ? `?${params.toString()}` : ""}`);
+    setOpen(false);
+  }
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -29,7 +45,22 @@ export default function Navbar() {
               ))}
             </nav>
 
-            <div className="hidden lg:block">
+            <div className="hidden items-center gap-3 lg:flex">
+              <form onSubmit={handleSearchSubmit} className="relative">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 shrink-0 text-black"
+                  strokeWidth={2.4}
+                  style={{ color: "#000000" }}
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Recherche..."
+                  className="h-12 w-56 rounded-full border-0 bg-white/55 pl-11 pr-4 text-sm text-brand-ink outline-none shadow-none backdrop-blur-xl focus:bg-white/78"
+                />
+              </form>
               <CartButton />
             </div>
 
@@ -66,6 +97,21 @@ export default function Navbar() {
           >
             <div className="glass-divider mb-4" />
             <div className="flex flex-col gap-3">
+              <form onSubmit={handleSearchSubmit} className="relative">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 shrink-0 text-black"
+                  strokeWidth={2.4}
+                  style={{ color: "#000000" }}
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Recherche..."
+                  className="input-luxury rounded-[1.35rem] border-0 bg-white/55 pl-11 shadow-none"
+                />
+              </form>
               {navLinks.map((link) => (
                 <Link
                   key={link.href}

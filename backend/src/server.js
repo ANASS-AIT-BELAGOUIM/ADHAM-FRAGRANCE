@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
@@ -10,6 +11,7 @@ import { isValidPhone } from "../../frontend/lib/utils.js";
 import { defaultProducts } from "./data/defaultProducts.js";
 import { Product } from "./models/Product.js";
 import { SiteSetting } from "./models/SiteSetting.js";
+import { User } from "./models/User.js";
 
 dotenv.config();
 
@@ -17,6 +19,11 @@ const app = express();
 const port = Number(process.env.PORT || 4000);
 const mongoUri = process.env.MONGODB_URI;
 const uploadsDir = path.resolve(process.cwd(), "uploads");
+const adminSessions = new Map();
+const defaultAdminUsername = String(process.env.ADMIN_USERNAME || "admin")
+  .trim()
+  .toLowerCase();
+const defaultAdminPassword = String(process.env.ADMIN_PASSWORD || "admin123").trim();
 
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -138,6 +145,20 @@ async function seedSiteSettingsIfNeeded() {
   });
 }
 
+async function seedAdminUserIfNeeded() {
+  const existing = await User.findOne({ username: defaultAdminUsername });
+
+  if (existing) {
+    return;
+  }
+
+  await User.create({
+    username: defaultAdminUsername,
+    password: defaultAdminPassword,
+    role: "admin",
+  });
+}
+
 async function buildDashboardSummary() {
   const [productCount, featuredCount, bestSellerCount, categories] =
     await Promise.all([
@@ -155,6 +176,28 @@ async function buildDashboardSummary() {
   };
 }
 
+function extractBearerToken(req) {
+  const authorization = String(req.headers.authorization || "").trim();
+
+  if (!authorization.startsWith("Bearer ")) {
+    return "";
+  }
+
+  return authorization.slice("Bearer ".length).trim();
+}
+
+function requireAdminAuth(req, res, next) {
+  const token = extractBearerToken(req);
+  const session = token ? adminSessions.get(token) : null;
+
+  if (!session) {
+    return res.status(401).json({ error: "Authentification admin requise." });
+  }
+
+  req.adminUser = session;
+  return next();
+}
+
 app.use(
   cors({
     origin: process.env.CLIENT_ORIGIN
@@ -167,6 +210,41 @@ app.use("/uploads", express.static(uploadsDir));
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
+});
+
+app.post("/api/admin/login", async (req, res) => {
+  const username = String(req.body.username || "")
+    .trim()
+    .toLowerCase();
+  const password = String(req.body.password || "").trim();
+
+  if (!username || !password) {
+    return res.status(400).json({
+      error: "Username et password sont obligatoires.",
+    });
+  }
+
+  const user = await User.findOne({ username, role: "admin" });
+
+  if (!user || user.password !== password) {
+    return res.status(401).json({ error: "Identifiants invalides." });
+  }
+
+  const token = crypto.randomUUID();
+  adminSessions.set(token, {
+    id: user._id.toString(),
+    username: user.username,
+    role: user.role,
+  });
+
+  return res.json({
+    token,
+    user: {
+      id: user._id.toString(),
+      username: user.username,
+      role: user.role,
+    },
+  });
 });
 
 app.get("/api/products", async (_req, res) => {
@@ -184,7 +262,7 @@ app.get("/api/products/:slug", async (req, res) => {
   return res.json({ product });
 });
 
-app.post("/api/uploads", upload.single("image"), (req, res) => {
+app.post("/api/uploads", requireAdminAuth, upload.single("image"), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "Aucun fichier image recu." });
   }
@@ -194,7 +272,7 @@ app.post("/api/uploads", upload.single("image"), (req, res) => {
   });
 });
 
-app.post("/api/products", async (req, res) => {
+app.post("/api/products", requireAdminAuth, async (req, res) => {
   const payload = sanitizeProductPayload(req.body);
   const validationError = validateProductPayload(payload);
 
@@ -214,7 +292,7 @@ app.post("/api/products", async (req, res) => {
   return res.status(201).json({ product });
 });
 
-app.put("/api/products/:id", async (req, res) => {
+app.put("/api/products/:id", requireAdminAuth, async (req, res) => {
   const payload = sanitizeProductPayload(req.body);
   const validationError = validateProductPayload(payload);
 
@@ -245,7 +323,7 @@ app.put("/api/products/:id", async (req, res) => {
   return res.json({ product });
 });
 
-app.delete("/api/products/:id", async (req, res) => {
+app.delete("/api/products/:id", requireAdminAuth, async (req, res) => {
   const product = await Product.findByIdAndDelete(req.params.id);
 
   if (!product) {
@@ -255,7 +333,7 @@ app.delete("/api/products/:id", async (req, res) => {
   return res.json({ success: true });
 });
 
-app.get("/api/admin/dashboard", async (_req, res) => {
+app.get("/api/admin/dashboard", requireAdminAuth, async (_req, res) => {
   const summary = await buildDashboardSummary();
   res.json({ summary });
 });
@@ -371,6 +449,7 @@ async function startServer() {
   await mongoose.connect(mongoUri);
   await seedProductsIfNeeded();
   await seedSiteSettingsIfNeeded();
+  await seedAdminUserIfNeeded();
 
   app.listen(port, () => {
     console.log(`Backend running on http://localhost:${port}`);
