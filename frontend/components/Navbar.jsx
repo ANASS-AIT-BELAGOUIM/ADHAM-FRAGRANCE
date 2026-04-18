@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { HiOutlineBars3, HiOutlineXMark } from "react-icons/hi2";
 import CartButton from "@/components/CartButton";
 import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
@@ -35,12 +35,26 @@ export default function Navbar() {
 
             <button
               type="button"
-              className="button-secondary h-12 w-12 px-0 text-black lg:hidden"
+              className="button-secondary h-12 w-12 px-0 !text-black hover:!text-black focus:!text-black active:!text-black lg:hidden"
               onClick={() => setOpen((value) => !value)}
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={open}
             >
-              {open ? <X size={20} className="text-black" /> : <Menu size={20} className="text-black" />}
+              {open ? (
+                <HiOutlineXMark
+                  size={22}
+                  color="#000000"
+                  className="shrink-0 opacity-100"
+                  style={{ color: "#000000" }}
+                />
+              ) : (
+                <HiOutlineBars3
+                  size={22}
+                  color="#000000"
+                  className="shrink-0 opacity-100"
+                  style={{ color: "#000000" }}
+                />
+              )}
             </button>
           </div>
 

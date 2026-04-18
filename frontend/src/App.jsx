@@ -27,6 +27,7 @@ function ScrollToTop() {
 export default function App() {
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin");
+  const isHomeRoute = pathname === "/";
 
   return (
     <CartProvider>
@@ -35,7 +36,11 @@ export default function App() {
         <div className="relative min-h-screen overflow-x-hidden">
           <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[28rem] bg-gradient-to-b from-white/45 to-transparent" />
           {isAdminRoute ? null : <Navbar />}
-          <main className={`relative z-10 ${isAdminRoute ? "" : "pt-24 sm:pt-28"}`}>
+          <main
+            className={`relative z-10 ${
+              isAdminRoute ? "" : isHomeRoute ? "" : "pt-24 sm:pt-28"
+            }`}
+          >
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/catalog" element={<CatalogPage />} />

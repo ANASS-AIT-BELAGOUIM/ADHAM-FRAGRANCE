@@ -98,6 +98,54 @@ function SummaryCard({ label, value, hint }) {
   );
 }
 
+function validateForm(form) {
+  const errors = {};
+
+  if (!form.name.trim()) {
+    errors.name = "Le nom du produit est obligatoire.";
+  }
+
+  if (!form.shortDescription.trim()) {
+    errors.shortDescription = "La description courte est obligatoire.";
+  }
+
+  if (!form.longDescription.trim()) {
+    errors.longDescription = "La description detaillee est obligatoire.";
+  }
+
+  if (!form.notes.trim()) {
+    errors.notes = "Ajoutez au moins une note olfactive.";
+  }
+
+  const sizeRows = form.sizes.map((size) => {
+    const entry = {};
+
+    if (!String(size.label || "").trim()) {
+      entry.label = "La taille est obligatoire.";
+    }
+
+    if (!(Number(size.price) > 0)) {
+      entry.price = "Entrez un prix valide superieur a 0.";
+    }
+
+    return entry;
+  });
+
+  const hasValidSize = form.sizes.some(
+    (size) => String(size.label || "").trim() && Number(size.price) > 0,
+  );
+
+  if (!hasValidSize) {
+    errors.sizes = "Ajoutez au moins une taille avec un prix valide.";
+  }
+
+  if (sizeRows.some((entry) => Object.keys(entry).length > 0)) {
+    errors.sizeRows = sizeRows;
+  }
+
+  return errors;
+}
+
 export default function AdminDashboardPage() {
   const { refreshProducts } = useProducts();
   const [products, setProducts] = useState([]);
@@ -113,6 +161,9 @@ export default function AdminDashboardPage() {
   const [heroImage, setHeroImage] = useState("");
   const [heroUploading, setHeroUploading] = useState(false);
   const [heroSaving, setHeroSaving] = useState(false);
+  const [productSubmitMessage, setProductSubmitMessage] = useState("");
+  const [productSubmitState, setProductSubmitState] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   async function loadDashboard() {
     try {
@@ -178,13 +229,33 @@ export default function AdminDashboardPage() {
   function resetForm() {
     setForm(emptyForm);
     setEditingId("");
+    setFieldErrors({});
   }
 
   function handleFieldChange(field, value) {
+    setFieldErrors((current) => ({ ...current, [field]: undefined }));
     setForm((current) => ({ ...current, [field]: value }));
   }
 
   function handleSizeChange(index, field, value) {
+    setFieldErrors((current) => {
+      const nextRows = Array.isArray(current.sizeRows)
+        ? current.sizeRows.map((row) => ({ ...(row || {}) }))
+        : [];
+
+      if (!nextRows[index]) {
+        nextRows[index] = {};
+      }
+
+      nextRows[index][field] = undefined;
+
+      return {
+        ...current,
+        sizes: undefined,
+        sizeRows: nextRows,
+      };
+    });
+
     setForm((current) => ({
       ...current,
       sizes: current.sizes.map((size, sizeIndex) =>
@@ -194,6 +265,7 @@ export default function AdminDashboardPage() {
   }
 
   function addSizeRow() {
+    setFieldErrors((current) => ({ ...current, sizes: undefined }));
     setForm((current) => ({
       ...current,
       sizes: [...current.sizes, { label: "", price: 0 }],
@@ -201,6 +273,12 @@ export default function AdminDashboardPage() {
   }
 
   function removeSizeRow(index) {
+    setFieldErrors((current) => ({
+      ...current,
+      sizeRows: Array.isArray(current.sizeRows)
+        ? current.sizeRows.filter((_, sizeIndex) => sizeIndex !== index)
+        : current.sizeRows,
+    }));
     setForm((current) => ({
       ...current,
       sizes: current.sizes.filter((_, sizeIndex) => sizeIndex !== index),
@@ -212,6 +290,21 @@ export default function AdminDashboardPage() {
     setSaving(true);
     setFeedback("");
     setError("");
+    setProductSubmitMessage("");
+    setProductSubmitState("");
+    const validationErrors = validateForm(form);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      setProductSubmitMessage(
+        "Le formulaire contient des erreurs. Verifiez les champs en rouge.",
+      );
+      setProductSubmitState("error");
+      setSaving(false);
+      return;
+    }
+
+    setFieldErrors({});
 
     try {
       const payload = toPayload(form);
@@ -219,20 +312,27 @@ export default function AdminDashboardPage() {
       if (editingId) {
         await updateProduct(editingId, payload);
         setFeedback("Produit modifie avec succes.");
+        setProductSubmitMessage("Tbadel produit بنجاح.");
       } else {
         await createProduct(payload);
         setFeedback("Nouveau parfum ajoute avec succes.");
+        setProductSubmitMessage("Tzad produit jdid f la base de donnees.");
       }
+      setProductSubmitState("success");
 
       resetForm();
       await loadDashboard();
       await refreshProducts();
     } catch (submitError) {
-      setError(
+      const message =
         submitError instanceof Error
           ? submitError.message
-          : "Impossible d'enregistrer le produit.",
+          : "Impossible d'enregistrer le produit.";
+      setError(
+        message,
       );
+      setProductSubmitMessage(`Ma tzadch produit: ${message}`);
+      setProductSubmitState("error");
     } finally {
       setSaving(false);
     }
@@ -342,24 +442,6 @@ export default function AdminDashboardPage() {
   return (
     <section className="min-h-screen px-4 py-8 sm:px-6 sm:py-10">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-        <div className="admin-hero card-surface overflow-hidden px-6 py-8 sm:px-8 sm:py-10">
-          <p className="editorial-kicker">Admin control room</p>
-          <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl space-y-3">
-              <h1 className="font-display text-5xl font-semibold text-brand-ink sm:text-6xl">
-                Dashboard catalogue
-              </h1>
-              <p className="max-w-2xl text-base leading-8 text-brand-ink/68">
-                Zid, baddel ou ms7 les parfums, w tb9a chayef l'etat general dyal
-                la boutique men nafs l'interface.
-              </p>
-            </div>
-            <button type="button" className="button-secondary" onClick={resetForm}>
-              Nouveau produit
-            </button>
-          </div>
-        </div>
-
         {error ? (
           <div className="rounded-[1.8rem] border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
             {error}
@@ -387,9 +469,6 @@ export default function AdminDashboardPage() {
               <h2 className="font-display text-4xl font-semibold text-brand-ink">
                 Hero image
               </h2>
-              <p className="text-sm leading-7 text-brand-ink/62">
-                Men hna t9der tbaddel tswira الرئيسية اللي كتبان فاول الصفحة.
-              </p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -451,10 +530,13 @@ export default function AdminDashboardPage() {
                   <input
                     value={form.name}
                     onChange={(event) => handleFieldChange("name", event.target.value)}
-                    className="input-luxury"
+                    className={`input-luxury ${fieldErrors.name ? "!border-red-400 !bg-red-50/70" : ""}`}
                     placeholder="Ex: Desert Royal"
                     required
                   />
+                  {fieldErrors.name ? (
+                    <p className="text-sm text-red-700">{fieldErrors.name}</p>
+                  ) : null}
                 </label>
 
                 <label className="space-y-2">
@@ -514,9 +596,12 @@ export default function AdminDashboardPage() {
                   onChange={(event) =>
                     handleFieldChange("shortDescription", event.target.value)
                   }
-                  className="input-luxury min-h-28 resize-y"
+                  className={`input-luxury min-h-28 resize-y ${fieldErrors.shortDescription ? "!border-red-400 !bg-red-50/70" : ""}`}
                   required
                 />
+                {fieldErrors.shortDescription ? (
+                  <p className="text-sm text-red-700">{fieldErrors.shortDescription}</p>
+                ) : null}
               </label>
 
               <label className="space-y-2">
@@ -528,9 +613,12 @@ export default function AdminDashboardPage() {
                   onChange={(event) =>
                     handleFieldChange("longDescription", event.target.value)
                   }
-                  className="input-luxury min-h-32 resize-y"
+                  className={`input-luxury min-h-32 resize-y ${fieldErrors.longDescription ? "!border-red-400 !bg-red-50/70" : ""}`}
                   required
                 />
+                {fieldErrors.longDescription ? (
+                  <p className="text-sm text-red-700">{fieldErrors.longDescription}</p>
+                ) : null}
               </label>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -541,10 +629,13 @@ export default function AdminDashboardPage() {
                   <input
                     value={form.notes}
                     onChange={(event) => handleFieldChange("notes", event.target.value)}
-                    className="input-luxury"
+                    className={`input-luxury ${fieldErrors.notes ? "!border-red-400 !bg-red-50/70" : ""}`}
                     placeholder="Ambre, Vanille, Oud"
                     required
                   />
+                  {fieldErrors.notes ? (
+                    <p className="text-sm text-red-700">{fieldErrors.notes}</p>
+                  ) : null}
                 </label>
 
                 <div className="space-y-3">
@@ -614,30 +705,48 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
 
+                {fieldErrors.sizes ? (
+                  <p className="mt-3 text-sm text-red-700">{fieldErrors.sizes}</p>
+                ) : null}
+
                 <div className="mt-4 space-y-3">
                   {form.sizes.map((size, index) => (
                     <div
                       key={`${index}-${size.label}`}
                       className="grid gap-3 md:grid-cols-[1fr_1fr_auto]"
                     >
-                      <input
-                        value={size.label}
-                        onChange={(event) =>
-                          handleSizeChange(index, "label", event.target.value)
-                        }
-                        className="input-luxury"
-                        placeholder="50 ml"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        value={size.price}
-                        onChange={(event) =>
-                          handleSizeChange(index, "price", event.target.value)
-                        }
-                        className="input-luxury"
-                        placeholder="420"
-                      />
+                      <div className="space-y-2">
+                        <input
+                          value={size.label}
+                          onChange={(event) =>
+                            handleSizeChange(index, "label", event.target.value)
+                          }
+                          className={`input-luxury ${fieldErrors.sizeRows?.[index]?.label ? "!border-red-400 !bg-red-50/70" : ""}`}
+                          placeholder="50 ml"
+                        />
+                        {fieldErrors.sizeRows?.[index]?.label ? (
+                          <p className="text-sm text-red-700">
+                            {fieldErrors.sizeRows[index].label}
+                          </p>
+                        ) : null}
+                      </div>
+                      <div className="space-y-2">
+                        <input
+                          type="number"
+                          min="0"
+                          value={size.price}
+                          onChange={(event) =>
+                            handleSizeChange(index, "price", event.target.value)
+                          }
+                          className={`input-luxury ${fieldErrors.sizeRows?.[index]?.price ? "!border-red-400 !bg-red-50/70" : ""}`}
+                          placeholder="420"
+                        />
+                        {fieldErrors.sizeRows?.[index]?.price ? (
+                          <p className="text-sm text-red-700">
+                            {fieldErrors.sizeRows[index].price}
+                          </p>
+                        ) : null}
+                      </div>
                       <button
                         type="button"
                         className="button-secondary"
@@ -686,6 +795,18 @@ export default function AdminDashboardPage() {
                     ? "Mettre a jour"
                     : "Ajouter le produit"}
               </button>
+
+              {productSubmitMessage ? (
+                <p
+                  className={`text-sm font-medium ${
+                    productSubmitState === "success"
+                      ? "text-emerald-700"
+                      : "text-red-700"
+                  }`}
+                >
+                  {productSubmitMessage}
+                </p>
+              ) : null}
             </div>
           </form>
 

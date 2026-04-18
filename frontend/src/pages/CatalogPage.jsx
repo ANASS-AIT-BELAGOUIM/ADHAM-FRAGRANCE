@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import FilterBar from "@/components/FilterBar";
 import ProductGrid from "@/components/ProductGrid";
-import SectionTitle from "@/components/SectionTitle";
 import { useProducts } from "@/hooks/useProducts";
 
 export default function CatalogPage() {
@@ -43,13 +42,6 @@ export default function CatalogPage() {
   return (
     <section className="page-section">
       <div className="container-shell space-y-8">
-        <SectionTitle
-          eyebrow="Catalogue"
-          title="Nos parfums"
-          description="Filtrez et trouvez rapidement le sillage qui vous correspond."
-          align="center"
-        />
-
         <FilterBar
           search={search}
           category={category}
