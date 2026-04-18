@@ -31,7 +31,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header className="checkout-navbar fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="container-shell">
         <div className="glass-nav rounded-[2rem] px-4 py-3 sm:px-5">
           <div className="flex items-center justify-between gap-4">
@@ -58,7 +58,7 @@ export default function Navbar() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Recherche..."
-                  className="h-12 w-56 rounded-full border-0 bg-white/55 pl-11 pr-4 text-sm text-brand-ink outline-none shadow-none backdrop-blur-xl focus:bg-white/78"
+                  className="h-12 w-56 rounded-full border border-transparent bg-white/55 pl-11 pr-4 text-sm text-brand-ink outline-none shadow-[0_10px_24px_rgba(210,151,9,0.12)] backdrop-blur-xl hover:border-brand-primary/35 focus:border-brand-primary/45 focus:bg-white/78"
                 />
               </form>
               <CartButton />
@@ -109,7 +109,7 @@ export default function Navbar() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Recherche..."
-                  className="input-luxury rounded-[1.35rem] border-0 bg-white/55 pl-11 shadow-none"
+                  className="input-luxury rounded-[1.35rem] border border-transparent bg-white/55 pl-11 shadow-[0_10px_24px_rgba(210,151,9,0.12)] hover:border-brand-primary/35 focus:border-brand-primary/45"
                 />
               </form>
               {navLinks.map((link) => (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { isValidPhone } from "@/lib/utils";
@@ -18,6 +18,19 @@ export default function CheckoutModal({ open, onClose }) {
   const [success, setSuccess] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [whatsAppUrl, setWhatsAppUrl] = useState("");
+
+  useEffect(() => {
+    if (!open) {
+      document.body.classList.remove("checkout-open");
+      return;
+    }
+
+    document.body.classList.add("checkout-open");
+
+    return () => {
+      document.body.classList.remove("checkout-open");
+    };
+  }, [open]);
 
   if (!open) {
     return null;
@@ -102,37 +115,39 @@ export default function CheckoutModal({ open, onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className="absolute inset-0 bg-brand-ink/40 backdrop-blur-md"
+        className="absolute inset-0 bg-brand-ink/72 backdrop-blur-md"
         aria-label="Fermer la fenetre"
       />
 
-      <div className="glass-panel bottle-panel relative z-10 w-full max-w-2xl overflow-hidden rounded-[2.8rem]">
+      <div className="glass-panel bottle-panel relative z-10 w-full max-w-2xl overflow-hidden rounded-[2.2rem]">
         <div className="floating-orb right-[-2rem] top-4 h-32 w-32 opacity-60" />
-        <div className="relative border-b border-brand-line/70 px-6 pb-7 pt-10 sm:px-8 sm:pt-12">
+        <div className="relative border-b border-brand-line/70 px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-3">
               <p className="editorial-kicker w-fit">Finalisation</p>
-              <h2 className="font-display text-4xl font-semibold text-brand-ink">
+              <h2 className="font-display text-3xl font-semibold text-brand-ink sm:text-[2rem]">
                 Passer la commande
               </h2>
-              <p className="max-w-lg text-sm leading-7 text-brand-ink/65">
-                Un formulaire fluide, lumineux et discret pour confirmer votre
-                selection en toute elegance.
-              </p>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="button-secondary h-12 w-12 px-0"
+              className="button-secondary h-12 w-12 px-0 !text-black hover:!text-black focus:!text-black active:!text-black"
+              style={{ color: "#000000" }}
               aria-label="Fermer"
             >
-              <X size={18} />
+              <X
+                size={20}
+                className="shrink-0 text-black"
+                strokeWidth={2.6}
+                style={{ color: "#000000" }}
+              />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-3 p-4 sm:p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-2 sm:col-span-2">
               <span className="text-sm font-semibold text-brand-ink">
@@ -185,7 +200,7 @@ export default function CheckoutModal({ open, onClose }) {
             </label>
           </div>
 
-          <div className="glass-panel rounded-[1.9rem] px-5 py-4 text-sm text-brand-ink/65">
+          <div className="glass-panel rounded-[1.7rem] px-4 py-3 text-sm text-brand-ink/65">
             <div className="flex items-center justify-between gap-4">
               <span>Articles</span>
               <span className="font-semibold text-brand-ink">{items.length}</span>
