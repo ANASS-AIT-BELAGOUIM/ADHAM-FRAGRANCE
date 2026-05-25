@@ -5,13 +5,16 @@ export default function FilterBar({
   search,
   category,
   sort,
+  maxPrice,
   onSearchChange,
   onCategoryChange,
   onSortChange,
+  onMaxPriceChange,
 }) {
   return (
     <div className="card-surface bottle-panel p-5 sm:p-6">
-      <div className="grid gap-4 md:grid-cols-[1.4fr_0.8fr_0.8fr]">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {/* Search Filter */}
         <label className="space-y-2">
           <span className="text-sm font-semibold text-brand-ink">Rechercher</span>
           <div className="relative">
@@ -29,8 +32,9 @@ export default function FilterBar({
           </div>
         </label>
 
+        {/* Category Filter */}
         <label className="space-y-2">
-          <span className="text-sm font-semibold text-brand-ink">Categorie</span>
+          <span className="text-sm font-semibold text-brand-ink">Catégorie</span>
           <select
             value={category}
             onChange={(event) => onCategoryChange(event.target.value)}
@@ -44,6 +48,26 @@ export default function FilterBar({
           </select>
         </label>
 
+        {/* Price Filter Slider */}
+        <label className="space-y-2">
+          <div className="flex justify-between items-center text-sm font-semibold text-brand-ink">
+            <span>Prix Maximum</span>
+            <span className="text-brand-primary">{maxPrice} MAD</span>
+          </div>
+          <div className="flex items-center h-12 px-1">
+            <input
+              type="range"
+              min="300"
+              max="800"
+              step="10"
+              value={maxPrice}
+              onChange={(event) => onMaxPriceChange(Number(event.target.value))}
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-brand-line accent-brand-primary focus:outline-none"
+            />
+          </div>
+        </label>
+
+        {/* Sort Filter */}
         <label className="space-y-2">
           <span className="text-sm font-semibold text-brand-ink">Trier par</span>
           <select

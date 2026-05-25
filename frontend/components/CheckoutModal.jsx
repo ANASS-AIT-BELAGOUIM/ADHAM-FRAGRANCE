@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { isValidPhone } from "@/lib/utils";
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { addOrder } from "@/lib/productApi";
 
 const initialForm = {
   fullName: "",
@@ -79,22 +80,10 @@ export default function CheckoutModal({ open, onClose }) {
         totalPrice: total,
       };
 
-      const response = await fetch("/api/order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Une erreur est survenue.");
-      }
+      const result = await addOrder(payload);
 
       setSuccess(
-        "Commande enregistree avec succes. Confirmez maintenant sur WhatsApp.",
+        result.message || "Commande enregistree avec succes. Confirmez maintenant sur WhatsApp.",
       );
       setWhatsAppUrl(buildWhatsAppUrl(buildWhatsAppOrderMessage(payload)));
       clearCart();
