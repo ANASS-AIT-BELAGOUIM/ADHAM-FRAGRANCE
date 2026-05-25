@@ -9,6 +9,7 @@ import {
   resolveImageUrl,
   updateProduct,
   uploadProductImage,
+  getOrdersListOffline,
 } from "@/lib/productApi";
 import { formatPrice } from "@/lib/utils";
 
@@ -151,6 +152,7 @@ export default function AdminDashboardPage() {
   const [credentials, setCredentials] = useState({ username: "", password: "" });
   const [authError, setAuthError] = useState("");
   const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [summary, setSummary] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState("");
@@ -174,6 +176,28 @@ export default function AdminDashboardPage() {
 
       setProducts(nextProducts);
       setSummary(nextSummary);
+
+      let nextOrders = [];
+      try {
+        if (adminToken === "mock-admin-token-12345") {
+          nextOrders = getOrdersListOffline();
+        } else {
+          const response = await fetch("/api/admin/orders", {
+            headers: {
+              "Authorization": `Bearer ${adminToken}`
+            }
+          });
+          if (response.ok) {
+            const data = await response.json();
+            nextOrders = data.orders || [];
+          } else {
+            nextOrders = getOrdersListOffline();
+          }
+        }
+      } catch (err) {
+        nextOrders = getOrdersListOffline();
+      }
+      setOrders(nextOrders);
       setError("");
     } catch (loadError) {
       setError(
@@ -922,6 +946,91 @@ export default function AdminDashboardPage() {
                 </article>
               ))}
             </div>
+          </div>
+
+          {/* Commandes Section */}
+          <div className="card-surface p-6 sm:p-8 xl:col-span-2 mt-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-6">
+              <div>
+                <p className="text-xs uppercase tracking-[0.26em] text-brand-primary">
+                  Commandes clients
+                </p>
+                <h2 className="mt-3 font-display text-4xl font-semibold text-brand-ink">
+                  Commandes Reçues
+                </h2>
+              </div>
+              <p className="text-sm text-brand-ink/58">
+                {orders.length} commande(s) au total
+              </p>
+            </div>
+
+            {orders.length === 0 ? (
+              <div className="rounded-[2rem] border border-white/60 bg-white/34 p-10 text-center text-brand-ink/65 shadow-[0_18px_35px_rgba(28,22,8,0.05)]">
+                Aucune commande enregistrée pour le moment.
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {orders.map((order) => (
+                  <article
+                    key={order.id}
+                    className="rounded-[2rem] border border-white/60 bg-white/34 p-6 shadow-[0_18px_35px_rgba(28,22,8,0.05)] flex flex-col md:flex-row md:items-start justify-between gap-6"
+                  >
+                    <div className="space-y-4 flex-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h3 className="font-display text-2xl font-semibold text-brand-ink">
+                          {order.fullName}
+                        </h3>
+                        <span className="rounded-full bg-brand-primary/15 px-3 py-1 text-xs font-semibold text-brand-ink">
+                          {order.status || "Nouvelle"}
+                        </span>
+                        <span className="text-xs text-brand-ink/50">
+                          {new Date(order.createdAt).toLocaleString("fr-FR")}
+                        </span>
+                      </div>
+
+                      <div className="grid gap-2 text-sm text-brand-ink/78">
+                        <p>📞 <strong>Téléphone :</strong> {order.phone}</p>
+                        <p>📍 <strong>Adresse :</strong> {order.address}, {order.city}</p>
+                      </div>
+
+                      <div className="space-y-2 border-t border-brand-line/70 pt-4">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink/50">Articles commandés :</p>
+                        <div className="divide-y divide-brand-line/50">
+                          {order.items.map((item, i) => (
+                            <div key={i} className="flex justify-between items-center py-2 text-sm">
+                              <div>
+                                <span className="font-semibold text-brand-ink">{item.perfume}</span>
+                                <span className="text-xs text-brand-primary ml-2">({item.size})</span>
+                              </div>
+                              <div className="text-brand-ink/72">
+                                {item.quantity} x {item.unitPrice} MAD = <span className="font-semibold">{item.totalPrice} MAD</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="md:text-right flex flex-col justify-between items-end gap-4 min-w-56 border-t md:border-t-0 border-brand-line/70 pt-4 md:pt-0">
+                      <div className="rounded-[1.6rem] border border-white/60 bg-white/35 px-5 py-4 w-full md:w-auto text-center md:text-right">
+                        <p className="text-xs text-brand-ink/55 uppercase tracking-wider">Montant Total</p>
+                        <p className="mt-2 font-display text-3xl font-semibold text-brand-primary">
+                          {order.totalPrice} MAD
+                        </p>
+                      </div>
+                      <a
+                        href={`https://wa.me/${order.phone.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="button-primary bg-[#25D366] hover:bg-[#20bd59] hover:text-white w-full flex items-center justify-center gap-2"
+                      >
+                        Contacter sur WhatsApp
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

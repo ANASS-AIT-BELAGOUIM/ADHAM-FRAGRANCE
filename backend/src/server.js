@@ -12,6 +12,7 @@ import { defaultProducts } from "./data/defaultProducts.js";
 import { Product } from "./models/Product.js";
 import { SiteSetting } from "./models/SiteSetting.js";
 import { User } from "./models/User.js";
+import { Order } from "./models/Order.js";
 
 dotenv.config();
 
@@ -160,12 +161,13 @@ async function seedAdminUserIfNeeded() {
 }
 
 async function buildDashboardSummary() {
-  const [productCount, featuredCount, bestSellerCount, categories] =
+  const [productCount, featuredCount, bestSellerCount, categories, ordersCount] =
     await Promise.all([
       Product.countDocuments(),
       Product.countDocuments({ featured: true }),
       Product.countDocuments({ bestSeller: true }),
       Product.distinct("category"),
+      Order.countDocuments(),
     ]);
 
   return {
@@ -173,6 +175,7 @@ async function buildDashboardSummary() {
     featuredCount,
     bestSellerCount,
     categoryCount: categories.length,
+    ordersCount,
   };
 }
 
@@ -414,8 +417,22 @@ app.post("/api/order", async (req, res) => {
       });
     }
 
-    await appendOrderToGoogleSheets({
-      ...body,
+    try {
+      await appendOrderToGoogleSheets({
+        ...body,
+        status: "Nouvelle",
+      });
+    } catch (sheetError) {
+      console.warn("Google Sheets append failed (probably unconfigured keys):", sheetError.message);
+    }
+
+    await Order.create({
+      fullName: body.fullName,
+      phone: body.phone,
+      city: body.city,
+      address: body.address,
+      items: body.items,
+      totalPrice: body.totalPrice,
       status: "Nouvelle",
     });
 
@@ -430,6 +447,15 @@ app.post("/api/order", async (req, res) => {
         : "Impossible de traiter la commande.";
 
     return res.status(500).json({ error: message });
+  }
+});
+
+app.get("/api/admin/orders", requireAdminAuth, async (_req, res) => {
+  try {
+    const orders = await Order.find().sort({ createdAt: -1 });
+    res.json({ orders });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
