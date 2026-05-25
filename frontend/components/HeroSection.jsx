@@ -56,17 +56,15 @@ export default function HeroSection() {
             </div>
 
             {/* Extra Trust/Premium Indicators */}
-            <div className="glass-panel w-fit rounded-[1.6rem] px-5 py-3.5 sm:px-6">
-              <div className="flex flex-wrap items-center gap-6 divide-x divide-brand-line text-xs font-semibold uppercase tracking-[0.24em] text-brand-ink/65">
-                <span className="flex items-center gap-2">
-                  ✨ Flacons de Prestige
-                </span>
-                <span className="pl-6 flex items-center gap-2">
-                  🚚 Livraison à Domicile
-                </span>
-                <span className="pl-6 flex items-center gap-2">
-                  💬 Support direct WhatsApp
-                </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="rounded-full border border-white/70 bg-white/45 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink/85 backdrop-blur-xl shadow-soft flex items-center gap-2 hover:border-brand-primary/35 hover:bg-white/60">
+                <span className="text-sm">✨</span> Flacons de Prestige
+              </div>
+              <div className="rounded-full border border-white/70 bg-white/45 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink/85 backdrop-blur-xl shadow-soft flex items-center gap-2 hover:border-brand-primary/35 hover:bg-white/60">
+                <span className="text-sm">🚚</span> Livraison à Domicile
+              </div>
+              <div className="rounded-full border border-white/70 bg-white/45 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink/85 backdrop-blur-xl shadow-soft flex items-center gap-2 hover:border-brand-primary/35 hover:bg-white/60">
+                <span className="text-sm">💬</span> Support WhatsApp
               </div>
             </div>
           </div>
